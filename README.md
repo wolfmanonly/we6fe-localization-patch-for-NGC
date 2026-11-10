@@ -1,96 +1,97 @@
-# WE6FE English Localization (GameCube)
+# WE6FE 英化补丁（NGC）
 
-English localization patch for **World Soccer Winning Eleven 6 Final Evolution**
-(GameCube, Konami, 2003) — plus a **Simplified Chinese player-ability panel**.
+《World Soccer Winning Eleven 6 Final Evolution》（GameCube，科乐美，2003）的英化补丁，
+外加**球员能力面板简体中文**。
 
-[中文说明](README.zh-CN.md)
+**中文** | [English](README.en.md)
 
-> Fan-made project. No game data is distributed here — you must own the original disc/ISO.
+> 民间汉化项目。仓库内**不含游戏本体**，请自备正版镜像。
 
 ---
 
-## What it does
+## 内容
 
-The game shipped only in Japanese. This patch translates the UI to English:
+游戏原版只有日文，本补丁把界面英化：
 
-| Area | Content |
+| 区域 | 内容 |
 |---|---|
-| Main / Setup menu | KICK OFF, FORMATION, SOUND SET, CAMERA, MODE SELECT … |
-| Pause menu | RESUME, TACTICS, FORMATION COPY … |
-| Tactics | LINK OFF, LINK(%) … |
-| Teams | every national and club team name |
-| Edit mode | EDIT NAME, POSITION SET, ABILITY, DONE / DEFAULT … |
-| Controller setup | MASH SHOOT BUTTON FOR LOOP SHOT 2, USE AS STICK INPUT |
-| Formation screen | USER 1/2/3, DEFAULT, Position and defence type settings |
-| Save notes | "This game saves 7 types of files…" (full page) |
-| Memory card | Do not remove the memory card or turn off the power. |
+| 主菜单 / Setup Menu | KICK OFF、FORMATION、SOUND SET、CAMERA、MODE SELECT … |
+| 暂停菜单 | RESUME、TACTICS、FORMATION COPY … |
+| 战术名 | LINK OFF、LINK(%) … |
+| 球队名 | 全部国家队与俱乐部队名 |
+| 编辑模式 | EDIT NAME、POSITION SET、ABILITY、DONE / DEFAULT … |
+| 手柄设置 | MASH SHOOT BUTTON FOR LOOP SHOT 2、USE AS STICK INPUT |
+| 编队界面 | USER 1/2/3、DEFAULT、Position and defence type settings |
+| 存档说明 | "This game saves 7 types of files…"（整页） |
+| 记忆卡提示 | Do not remove the memory card or turn off the power. |
 
-The **player ability panel** is not text — it is a `256×512` texture baked into
-`dt06`-style UI resources. It cannot be translated by ISO patching, so it ships as
-a **Dolphin custom texture** in two versions:
+**球员能力面板不是文本**，而是打包在 UI 资源里的 `256×512` 贴图，无法通过改 ISO 翻译，
+因此以 **Dolphin 自定义纹理**形式提供，中英各一份：
 
-- `textures/` — Simplified Chinese
-- `textures_en/` — English
+- `textures/` — 简体中文
+- `textures_en/` — 英文
 
 ---
 
-## Install
+## 安装
 
-### 1. English patch
+### 1. 英化补丁（两步）
 
-The patch is distributed as **two steps**, because the original clean ISO is not
-included here and the base we could verify is the community English patch by ADONF.
+因为纯日版镜像不在仓库内，已验证的基底是社区作者 ADONF 的英文补丁：
 
 ```
-Original Japanese ISO
-  └─ patches/1_ADONF_v03.ppf      (see third_party/ADONF_v03/)  → ADONF English build
-       └─ patches/we6fe_from_ADONF.ppf                          → this project's build
+原始日版 ISO
+  └─ ADONF v03 英文补丁（第三方，不随仓库分发，请自行获取）
+       └─ patches/we6fe_from_ADONF.ppf        → 本项目成品
 ```
 
-Apply with [ppf-o-matic](https://www.romhacking.net/utilities/336/) or Flips.
+用 [ppf-o-matic](https://www.romhacking.net/utilities/336/) 或 Flips 应用。
 
-If you own a **clean Japanese ISO**
-(MD5 `DB339F4D36B698E0C18DE99A91C0C165`), you can instead apply
-`patches/we6fe_en_FINAL.ppf` directly — note this older patch does **not** include
-the 20 text fixes added later (see `tools/apply_fixes.py`).
+> **为什么没有附带 ADONF 的补丁？** 那是别人的作品，本仓库不重新分发。
+> 请自行搜索 `WinningEleven6FE_GCN_english_ADONF_v03.ppf`（约 21 KB）。
+> 打完它之后的镜像 MD5 应为 `68C8E010E09C4961C6C8122DC8132EDC`；
+> 本项目的补丁正是针对这个基镜生成的，MD5 不一致会导致补丁错位。
 
-### 2. Ability panel texture (Dolphin)
+如果你有**纯日版镜像**（MD5 `DB339F4D36B698E0C18DE99A91C0C165`），也可以直接打
+`patches/we6fe_en_FINAL.ppf`，但那个旧版**不含**后来追加的 20 处文本修复
+（见 `tools/apply_fixes.py`）。
 
-1. Merge `textures/Load/` into your Dolphin user directory:
+### 2. 能力面板贴图（Dolphin）
+
+1. 把 `textures/Load/` 合并到 Dolphin 用户目录：
    ```
    %APPDATA%\Dolphin Emulator\
    ```
-   Result: `...\Dolphin Emulator\Load\Textures\GW6JEM\tex1_256x512_....png`
-2. Dolphin → **Graphics → Advanced → Load Custom Textures**
-3. **Fully restart Dolphin** (textures are cached)
+   合并后应为 `...\Dolphin Emulator\Load\Textures\GW6JEM\tex1_256x512_....png`
+2. Dolphin → **图形 → 高级 → 勾选「加载自定义纹理」**
+3. **完全退出并重启 Dolphin**
 
-Swap `textures_en/...` in place of `textures/...` for the English panel.
+想用英文面板，把 `textures_en/...` 覆盖过去即可。
 
-### 3. Optional save with Chinese player names
+### 3. 可选：中文球员名存档
 
-`save/EM-GW6J-WE6F_GC_00000000OPT.gci` is an option file whose player names are
-written in Chinese using Japanese kanji (e.g. 克洛斯 = Klose).
+`save/EM-GW6J-WE6F_GC_00000000OPT.gci` 是选项文件，球员名用日文汉字拼成中文音译
+（如 克洛斯 = Klose）。
 
-Dolphin → Tools → Memory Card Manager → Import. It does not conflict with the ISO
-patch: the patch changes text, the save changes player data.
+Dolphin → 工具 → 存储卡管理器 → 导入。它与 ISO 补丁**互不冲突**：
+补丁改文本，存档改玩家数据。
 
 ---
 
-## Build from source
+## 从源码重建
 
 ```bash
 pip install pillow
 
-# rebuild the final ISO from the ADONF-patched base
+# 从 ADONF 基底重建成品 ISO
 python tools/ppf_apply.py patches/we6fe_from_ADONF.ppf base.iso out.iso
 
-# regenerate the ability panels (byte-identical to the shipped PNGs)
+# 重新生成面板（与仓库内 PNG 字节一致）
 python tools/build_texture.py zh tools/panel_src.png tools
 python tools/build_texture.py en tools/panel_src.png tools
 ```
 
-`tools/apply_fixes.py` contains the 20 content-addressed text fixes; run it on any
-build to (re)apply them:
+`tools/apply_fixes.py` 里是 20 处按内容定位的文本修复，可在任意构建上重放：
 
 ```bash
 python tools/apply_fixes.py out.iso
@@ -98,39 +99,39 @@ python tools/apply_fixes.py out.iso
 
 ---
 
-## Tools
+## 工具
 
-| File | Purpose |
+| 文件 | 作用 |
 |---|---|
-| `tools/gcm.py` | GCM/FST/AFS parser for GameCube images |
-| `tools/ppf_apply.py` | PPF3 apply / diff / generate |
-| `tools/apply_fixes.py` | content-addressed text replacements (20 slots) |
-| `tools/build_texture.py` | generates the ability panel (zh / en) |
-| `tools/panel_src.png` | base texture (256×512 RGBA) |
+| `tools/gcm.py` | GameCube 镜像的 FST/AFS 解析 |
+| `tools/ppf_apply.py` | PPF3 应用 / 差分 / 生成 |
+| `tools/apply_fixes.py` | 按内容搜索替换 20 处文本 |
+| `tools/build_texture.py` | 生成能力面板（zh / en） |
+| `tools/panel_src.png` | 底板贴图（256×512 RGBA） |
 
-### Texture layout (calibrated)
+### 贴图布局（已标定）
 
-- Left column: pitch `12.0`; `POSITION` at `y=0`, the rest from `y=35.4` (position row is 3 lines tall)
-- Right column: pitch `11.8`, start `y=24`, **x must be 130** — anything left of 130 bleeds into page 1's sampling area and shows up as a vertical line of dots
-- Bottom block: vertical labels, `x=1 + 13*i`, `y=421 + 13*k`
-- Font: Microsoft YaHei Bold 12 px
+- 左列：行距 `12.0`；`POSITION` 在 `y=0`，其余从 `y=35.4` 起（位置占 3 行）
+- 右列：行距 `11.8`，起点 `y=24`，**x 必须为 130**——早于 130 会越界进入第 1 页采样区，顶部出现竖线
+- 左下竖排：`x=1 + 13*i`，`y=421 + 13*k`
+- 字体：微软雅黑 Bold 12px
 
 ---
 
-## Known limitations
+## 已知未翻译
 
-| Item | Reason |
+| 项目 | 原因 |
 |---|---|
-| Player name plates | rendered as textures at runtime |
-| Two column headers on the controller screen | not present in the ISO — likely textures |
-| Long help texts | several hundred blocks, not translated |
+| 球员名铭牌 | 运行时生成的贴图 |
+| 手柄设置页两个列标题 | ISO 内不存在，判定为贴图 |
+| 长段帮助正文 | 数百条，未逐条翻译 |
 
 ---
 
-## Credits
+## 致谢
 
-- **ADONF** — the original English PPF (v03) that this patch builds upon
-- The PS2 localization community, for pointing out that the ability labels are images
-- Dolphin Emulator, for texture dumping/replacement
+- **ADONF** —— 本补丁所基于的原始英文 PPF（v03）
+- PS2 汉化组 —— 指出能力名是图片而非文本
+- Dolphin Emulator —— 纹理导出/替换功能
 
-See [NOTICE.md](NOTICE.md) for licensing details.
+授权信息见 [NOTICE.md](NOTICE.md)。

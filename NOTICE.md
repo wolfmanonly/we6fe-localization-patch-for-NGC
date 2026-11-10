@@ -13,15 +13,12 @@
 
 ## 第三方
 
-`third_party/ADONF_v03/WinningEleven6FE_GCN_english_ADONF_v03.ppf`
-是社区作者 **ADONF** 制作的英文补丁（v03），版权归其所有。
+本项目**不包含**任何第三方补丁的副本。
 
-之所以包含它，是因为 `patches/we6fe_from_ADONF.ppf` 以 ADONF 补丁版为基底；
-没有它在场，本项目补丁无法应用。
-
-如果你是该文件的作者并希望移除它，请提 issue，我们会改为只给出获取方式。
+`patches/we6fe_from_ADONF.ppf` 以社区作者 **ADONF** 的英文补丁（v03）版为基底生成，
+但该文件本身只是两个镜像之间的字节差异，不含 ADONF 的原始数据，也未重新分发他的作品。
+使用者需自行获取 ADONF 的补丁。
 
 ## 商标
-
 "Winning Eleven"、"World Soccer"、"Pro Evolution Soccer" 及相关标志为
 Konami Digital Entertainment 的商标。本项目与其无关联，未获其授权或背书。

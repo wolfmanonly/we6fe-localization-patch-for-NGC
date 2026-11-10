@@ -1,0 +1,29 @@
+# ISO / 镜像文件不进仓库
+*.iso
+*.ISO
+*.gcm
+*.gcz
+*.rvz
+*.wbfs
+*.nkit.iso
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 临时
+_out/
+*.tmp
