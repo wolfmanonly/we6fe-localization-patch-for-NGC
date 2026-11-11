@@ -131,7 +131,6 @@ python tools/apply_fixes.py out.iso
 ## 致谢
 
 - **ADONF** —— 本补丁所基于的原始英文 PPF（v03）
-- PS2 汉化组 —— 指出能力名是图片而非文本
-- Dolphin Emulator —— 纹理导出/替换功能
+
 
 授权信息见 [NOTICE.md](NOTICE.md)。
