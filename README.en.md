@@ -1,143 +1,158 @@
-# WE6FE English Localization (GameCube)
+# WE6FE Chinese Localization (GameCube)
 
-English localization patch for **World Soccer Winning Eleven 6 Final Evolution**
-(GameCube, Konami, 2003) — plus a **Simplified Chinese player-ability panel**.
+**Simplified Chinese UI localization** for *World Soccer Winning Eleven 6 Final
+Evolution* (GameCube, Konami, 2003) — work in progress.
 
-[中文说明](README.md) | **English**
+[中文](README.md) | **English**
 
-> Fan-made project. No game data is distributed here — you must own the original disc/ISO.
+> Fan project. **No game image is included** — bring your own copy.
+
+> **About the English version:** the English patch was completed by
+> [migueljerico](https://github.com/migueljerico/we6fe-gcn-english) (v1.0).
+> This project does not redo the English work; it focuses on the Chinese UI.
+>
+> This Chinese localization builds on the English work of **migueljerico** and
+> **ADONF** — please see the Credits section at the end.
 
 ---
 
-## What it does
+## Status
 
-The game shipped only in Japanese. This patch translates the UI to English:
-
-| Area | Content |
+| Module | Status |
 |---|---|
-| Main / Setup menu | KICK OFF, FORMATION, SOUND SET, CAMERA, MODE SELECT … |
-| Pause menu | RESUME, TACTICS, FORMATION COPY … |
-| Tactics | LINK OFF, LINK(%) … |
-| Teams | every national and club team name |
-| Edit mode | EDIT NAME, POSITION SET, ABILITY, DONE / DEFAULT … |
-| Controller setup | MASH SHOOT BUTTON FOR LOOP SHOT 2, USE AS STICK INPUT |
-| Formation screen | USER 1/2/3, DEFAULT, Position and defence type settings |
-| Save notes | "This game saves 7 types of files…" (full page) |
-| Memory card | Do not remove the memory card or turn off the power. |
-
-The **player ability panel** is not text — it is a `256×512` texture baked into
-`dt06`-style UI resources. It cannot be translated by ISO patching, so it ships as
-a **Dolphin custom texture** in two versions:
-
-- `textures/` — Simplified Chinese
-- `textures_en/` — English
+| Player ability panel (texture) | ✅ Chinese, verified in-game |
+| Main menu (7 items + right panel) | ✅ Exhibition / League / Cup / Master League / Training / Edit / Settings |
+| Mode entry page | ✅ New game / Load data / Info |
+| Pre-match menu | ✅ Kick-off / Formation / Entry / Camera / Controller / Key config / Save formation |
+| Match settings | ✅ Tournament type / duration / extra time / golden goal / PK / day-night / weather / difficulty / injury / substitution |
+| Competition names | ✅ International / European / African / American / Asia-Oceania / Konami Cup |
+| League fixtures & tables | ⬜ In progress |
+| Master League screens | ⬜ Not started |
+| Edit mode | ⬜ Not started |
+| In-match pause menu | ⬜ Strings not located yet |
+| Team names | ⬜ Out of scope for now |
 
 ---
 
-## Install
+## How the Chinese localization works
 
-### 1. English patch
+UI text lives in the ISO as **Shift-JIS strings**, but the **font is bitmap data**;
+the two are handled separately.
 
-The patch is distributed as **two steps**, because the original clean ISO is not
-included here and the base we could verify is the community English patch by ADONF.
+### 1. Ability panel is a texture
+
+A `256×512` `.tex` at **`0x3EF5460`** (4th zlib stream inside AFS entry #2077):
 
 ```
-Original Japanese ISO
-  └─ ADONF v03 English patch     (third-party, NOT included — obtain it yourself)
-       └─ patches/we6fe_from_ADONF.ppf            → this project's build
+96-byte header + 16-colour RGB5A3 palette at 0x40 + 4bpp data at 0x60
+GX 8×8 tiles, row-major inside the tile, high nibble first
+the palette is a grey+alpha ramp: antialiasing comes from brightness, not alpha
 ```
 
-Apply with [ppf-o-matic](https://www.romhacking.net/utilities/336/) or Flips.
+### 2. Menu font is AFS entry #16233
 
-> **Why isn't ADONF's patch included?** It is someone else's work, so we don't
-> redistribute it. Search for `WinningEleven6FE_GCN_english_ADONF_v03.ppf`
-> (about 21 KB) — the base image after applying it has MD5 `68C8E010E09C4961C6C8122DC8132EDC`.
-> `patches/we6fe_from_ADONF.ppf` was generated against exactly that image; if your
-> MD5 differs, the patch will not apply correctly.
+```
+table at 0xA0: 531 entries × 16 bytes (u16 SJIS code, metrics, u32 glyph offset)
+glyphs: 20×20 px, each one its own zlib stream
+decompressed size is fixed at 122,592 bytes
+```
 
-If you own a **clean Japanese ISO**
-(MD5 `DB339F4D36B698E0C18DE99A91C0C165`), you can instead apply
-`patches/we6fe_en_FINAL.ppf` directly — note this older patch does **not** include
-the 20 text fixes added later (see `tools/apply_fixes.py`).
+Two hard constraints:
 
-### 2. Ability panel texture (Dolphin)
+- **The decompressed size cannot change.** Rebuilding the font (longer table, moved
+  offsets) makes the game fail to load it and **all text disappears**. Only
+  **in-place glyph replacement** works.
+- **Greyscale must use the original value set** `{0, 61, 114, 173, 230, 255}`;
+  uniform quantisation turns the text **yellow**.
 
-1. Merge `textures/Load/` into your Dolphin user directory:
-   ```
-   %APPDATA%\Dolphin Emulator\
-   ```
-   Result: `...\Dolphin Emulator\Load\Textures\GW6JEM\tex1_256x512_....png`
-2. Dolphin → **Graphics → Advanced → Load Custom Textures**
-3. **Fully restart Dolphin** (textures are cached)
+### 3. Where Chinese glyphs come from
 
-Swap `textures_en/...` in place of `textures/...` for the English panel.
+- **Reusing Japanese glyph slots**: `戦→战`, `対→对`, `編→编`, `練→练`, `設→设`,
+  `習→习`, `開→开`, `時→时`, `環→环`, `際→际`, `場→场`, `効→效`, `節→节`, `間→间`
+- **Cannibalising rare glyphs** for characters absent from the font
+  (联/赛/师/辑/资/读/报/明/取/队/员/家/德/比 …), using rare kanji that never appear
+  in the menus (霞/駒/臨/昇/削/穂/裂/況 …) and writing their codes in the text.
 
-### 3. Optional save with Chinese player names
-
-`save/EM-GW6J-WE6F_GC_00000000OPT.gci` is an option file whose player names are
-written in Chinese using Japanese kanji (e.g. 克洛斯 = Klose).
-
-Dolphin → Tools → Memory Card Manager → Import. It does not conflict with the ISO
-patch: the patch changes text, the save changes player data.
+Addresses and offsets: [docs/zh-localization.md](docs/zh-localization.md).
 
 ---
 
-## Build from source
+## Installation
+
+The Chinese build is a **work in progress** and not released as a patch yet.
+
+### Ability panel texture (Dolphin, optional)
+
+The panel can be written straight into the ISO; a standalone texture pack is also
+provided: `textures/` (Chinese) or `textures_en/` (English), extracted to
+`Dolphin Emulator\Load\Textures\GW6JEM\`.
+
+---
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `tools/we6fe_zh.py` | **localization tool**: glyph injection / text writing / conflict audit |
+| `tools/donor_map.json` | character → glyph slot mapping (93 entries) |
+| `tools/zh_strings.json` | string table entries (175, with offsets and capacities) |
+| `textures/`, `textures_en/` | ability panel textures (Chinese / English) |
+| `save/` | companion save file (Chinese player names) |
+| `docs/` | technical notes |
+| `screenshots/` | result screenshots |
+| `patches/` | early English patches, **no longer maintained** — use [migueljerico's version](https://github.com/migueljerico/we6fe-gcn-english) instead |
+
+### Reproducing the Chinese build
 
 ```bash
 pip install pillow
 
-# rebuild the final ISO from the ADONF-patched base
-python tools/ppf_apply.py patches/we6fe_from_ADONF.ppf base.iso out.iso
+# 1. conflict audit (must report no conflicts)
+python tools/we6fe_zh.py audit
 
-# regenerate the ability panels (byte-identical to the shipped PNGs)
-python tools/build_texture.py zh tools/panel_src.png tools
-python tools/build_texture.py en tools/panel_src.png tools
+# 2. inject glyphs (on top of the panel-only base)
+python tools/we6fe_zh.py font base.iso out.iso
+
+# 3. write the translations
+python tools/we6fe_zh.py text out.iso out.iso
 ```
 
-`tools/apply_fixes.py` contains the 20 content-addressed text fixes; run it on any
-build to (re)apply them:
-
-```bash
-python tools/apply_fixes.py out.iso
-```
-
----
-
-## Tools
-
-| File | Purpose |
-|---|---|
-| `tools/gcm.py` | GCM/FST/AFS parser for GameCube images |
-| `tools/ppf_apply.py` | PPF3 apply / diff / generate |
-| `tools/apply_fixes.py` | content-addressed text replacements (20 slots) |
-| `tools/build_texture.py` | generates the ability panel (zh / en) |
-| `tools/panel_src.png` | base texture (256×512 RGBA) |
-
-### Texture layout (calibrated)
-
-- Left column: pitch `12.0`; `POSITION` at `y=0`, the rest from `y=35.4` (position row is 3 lines tall)
-- Right column: pitch `11.8`, start `y=24`, **x must be 130** — anything left of 130 bleeds into page 1's sampling area and shows up as a vertical line of dots
-- Bottom block: vertical labels, `x=1 + 13*i`, `y=421 + 13*k`
-- Font: Microsoft YaHei Bold 12 px
-
----
-
-## Known limitations
-
-| Item | Reason |
-|---|---|
-| Player name plates | rendered as textures at runtime |
-| Two column headers on the controller screen | not present in the ISO — likely textures |
-| Long help texts | several hundred blocks, not translated |
+Both steps are driven by `donor_map.json` / `zh_strings.json`, so the current
+progress is fully reproducible.
 
 ---
 
 ## Credits
 
-- **ADONF** — the original English PPF (v03) that this patch builds upon
-  (not redistributed here)
-- The PS2 localization community, for pointing out that the ability labels are images
-- Dolphin Emulator, for texture dumping/replacement
+### The English localization authors (where this project started)
 
-See [NOTICE.md](NOTICE.md) for licensing details.
+None of this would exist without their work.
+
+- **migueljerico** — author of [we6fe-gcn-english](https://github.com/migueljerico/we6fe-gcn-english),
+  a **complete English v1.0** (all UI, team names, edit mode, save descriptions).
+  More importantly, he patiently answered our questions and pointed us at the key
+  clue about the font system (menu text is Shift-JIS; `0x8008BEC4` is a resource
+  path resolver, not a glyph lookup). Finding the menu font came directly from his
+  guidance.
+
+- **ADONF** — author of English patch v0.3, the base miguel built on and the base
+  we used for our early experiments (`we6fe_from_ADONF.ppf`).
+
+- **Pino** — PS2 English translation, used as a terminology reference; several
+  terms here follow his choices.
+
+> If you just want to play in English, use migueljerico's patch — it is far more
+> complete than the early English work in this repository.
+
+### Tools and community
+
+- **romhacking.net** community — PPF tooling and documentation
+- **Dolphin** team — emulator and texture dumping, without which the UI textures
+  would have been invisible
+
+---
+
+## Disclaimer
+
+This repository contains only home-made tools and text, no game image.
+Use it with a copy of the game you legally own. All original assets belong to KONAMI.
