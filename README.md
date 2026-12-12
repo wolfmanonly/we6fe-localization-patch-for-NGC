@@ -1,136 +1,148 @@
-# WE6FE 英化补丁（NGC）
+# WE6FE 中文化项目（NGC）
 
-《World Soccer Winning Eleven 6 Final Evolution》（GameCube，科乐美，2003）的英化补丁，
-外加**球员能力面板简体中文**。
+《World Soccer Winning Eleven 6 Final Evolution》（GameCube，科乐美，2003）的
+**简体中文界面汉化**（进行中）。
 
 **中文** | [English](README.en.md)
 
 > 民间汉化项目。仓库内**不含游戏本体**，请自备正版镜像。
 
+> **关于英文版**：英文补丁已由 migueljerico 完成（v1.0），本项目不再重复英化，
+> 只专注中文界面。英文补丁见 [migueljerico/we6fe-gcn-english](https://github.com/migueljerico/we6fe-gcn-english)。
+>
+> 中文汉化的技术基础来自 **migueljerico** 与 **ADONF** 的英化工作，
+> 请务必看文末的[致谢](README.md#五致谢)。
+
 ---
 
-## 内容
+## 一、当前进度
 
-游戏原版只有日文，本补丁把界面英化：
-
-| 区域 | 内容 |
+| 模块 | 状态 |
 |---|---|
-| 主菜单 / Setup Menu | KICK OFF、FORMATION、SOUND SET、CAMERA、MODE SELECT … |
-| 暂停菜单 | RESUME、TACTICS、FORMATION COPY … |
-| 战术名 | LINK OFF、LINK(%) … |
-| 球队名 | 全部国家队与俱乐部队名 |
-| 编辑模式 | EDIT NAME、POSITION SET、ABILITY、DONE / DEFAULT … |
-| 手柄设置 | MASH SHOOT BUTTON FOR LOOP SHOT 2、USE AS STICK INPUT |
-| 编队界面 | USER 1/2/3、DEFAULT、Position and defence type settings |
-| 存档说明 | "This game saves 7 types of files…"（整页） |
-| 记忆卡提示 | Do not remove the memory card or turn off the power. |
+| 球员能力面板（贴图） | ✅ 中文，实机验证 |
+| 主菜单（左侧 7 项 + 右侧面板） | ✅ 自由对战 / 联赛 / 杯赛 / 大师联赛 / 练习模式 / 编辑 / 设定 |
+| 模式入口页 | ✅ 新开始 / 读取资料 / 情报 |
+| 比赛准备菜单 | ✅ 开赛 / 陣型設定 / 入場 / 鏡頭 / 控制器 / 按鍵設定 / 保存陣型 |
+| 比赛设置 | ✅ 锦标赛 / 循环赛 / 小组赛 / 分钟 / 加时 / 金球 / 点球 / 昼夜 / 季节天气 / 难度 / 受伤 / 换人 |
+| 赛事名称 | ✅ 国际杯 / 欧洲杯 / 非洲杯 / 美洲杯 / 亚洲·大洋洲杯 / 科乐美杯 |
+| 联赛赛程 / 积分榜 | ⬜ 进行中 |
+| 大师联赛子界面 | ⬜ 未开始 |
+| 编辑模式 | ⬜ 未开始 |
+| 比赛中暂停菜单 | ⬜ 未定位到字符串 |
+| 球队名 | ⬜ 暂不处理 |
 
-**球员能力面板不是文本**，而是打包在 UI 资源里的 `256×512` 贴图，无法通过改 ISO 翻译，
-因此以 **Dolphin 自定义纹理**形式提供，中英各一份：
+---
+
+## 二、中文是怎么做的（技术摘要）
+
+界面文字**在 ISO 里是 Shift-JIS 字符串**，但**字体是位图**，两者分开处理。
+
+### 1. 能力面板 = 贴图
+
+`256×512` 的 `.tex`，位于 **`0x3EF5460`**（AFS 条目 #2077 内第 4 个 zlib 流）：
+
+```
+96 字节头 + 16 色 RGB5A3 调色板（0x40）+ 4bpp 数据（0x60）
+GX 8×8 tile，tile 内逐行，高半字节在前
+调色板是「灰度 + alpha 阶梯」：抗锯齿靠亮度，改 RGB 会出黑边
+```
+
+### 2. 菜单字体 = AFS 条目 #16233
+
+```
+表：531 项 × 16 字节（u16 SJIS 码 + 度量 + u32 字形偏移）
+字形：20×20，每个字形一个独立 zlib 流
+解压后固定 122,592 字节
+```
+
+两个关键限制：
+
+- **解压长度不能变**。重建字体（扩表、挪偏移）会导致游戏加载失败、文字全部消失。
+  因此**只能替换已有字形，不能新增**。
+- **灰度必须用原始取值集合** `{0, 61, 114, 173, 230, 255}`，均匀量化会让文字变黄。
+
+### 3. 中文字的来源
+
+- **复用日文字形槽**：`戦→战`、`対→对`、`編→编`、`練→练`、`設→设`、`習→习`、`開→开`、`時→时`、`環→环`、`際→际`、`場→场`、`効→效`、`節→节`、`間→间`
+- **征用冷僻字**：字体里没有的字（联/赛/师/辑/资/读/报/明/取/队/员/家/德/比…），
+  用菜单中不会出现的生僻字（霞/駒/臨/昇/削/穂/裂/況…）的字形槽，文本改用那些字的编码
+
+详细地址与偏移见 [docs/zh-localization.md](docs/zh-localization.md)。
+
+---
+
+## 三、安装
+
+中文版目前是**开发中镜像**，尚未发布补丁。进展见 issue 讨论。
+
+### 能力面板纹理（Dolphin，可选）
+
+面板已可直接写进 ISO；若需要单独的纹理包：
 
 - `textures/` — 简体中文
 - `textures_en/` — 英文
 
----
-
-## 安装
-
-### 1. 英化补丁（两步）
-
-因为纯日版镜像不在仓库内，已验证的基底是社区作者 ADONF 的英文补丁：
-
-```
-原始日版 ISO
-  └─ ADONF v03 英文补丁（第三方，不随仓库分发，请自行获取）
-       └─ patches/we6fe_from_ADONF.ppf        → 本项目成品
-```
-
-用 [ppf-o-matic](https://www.romhacking.net/utilities/336/) 或 Flips 应用。
-
-> **为什么没有附带 ADONF 的补丁？** 那是别人的作品，本仓库不重新分发。
-> 请自行搜索 `WinningEleven6FE_GCN_english_ADONF_v03.ppf`（约 21 KB）。
-> 打完它之后的镜像 MD5 应为 `68C8E010E09C4961C6C8122DC8132EDC`；
-> 本项目的补丁正是针对这个基镜生成的，MD5 不一致会导致补丁错位。
-
-如果你有**纯日版镜像**（MD5 `DB339F4D36B698E0C18DE99A91C0C165`），也可以直接打
-`patches/we6fe_en_FINAL.ppf`，但那个旧版**不含**后来追加的 20 处文本修复
-（见 `tools/apply_fixes.py`）。
-
-### 2. 能力面板贴图（Dolphin）
-
-1. 把 `textures/Load/` 合并到 Dolphin 用户目录：
-   ```
-   %APPDATA%\Dolphin Emulator\
-   ```
-   合并后应为 `...\Dolphin Emulator\Load\Textures\GW6JEM\tex1_256x512_....png`
-2. Dolphin → **图形 → 高级 → 勾选「加载自定义纹理」**
-3. **完全退出并重启 Dolphin**
-
-想用英文面板，把 `textures_en/...` 覆盖过去即可。
-
-### 3. 可选：中文球员名存档
-
-`save/EM-GW6J-WE6F_GC_00000000OPT.gci` 是选项文件，球员名用日文汉字拼成中文音译
-（如 克洛斯 = Klose）。
-
-Dolphin → 工具 → 存储卡管理器 → 导入。它与 ISO 补丁**互不冲突**：
-补丁改文本，存档改玩家数据。
+解压到 `Dolphin Emulator\Load\Textures\GW6JEM\`。
 
 ---
 
-## 从源码重建
+## 四、仓库内容
+
+| 路径 | 说明 |
+|---|---|
+| `tools/we6fe_zh.py` | **汉化工具**：字形注入 / 文本写入 / 冲突审计 |
+| `tools/donor_map.json` | 汉字 → 字形槽映射（93 条） |
+| `tools/zh_strings.json` | 字符串表条目（175 条，含偏移与容量） |
+| `textures/`、`textures_en/` | 能力面板纹理（中/英） |
+| `save/` | 配套存档（中文球员名） |
+| `docs/` | 技术笔记 |
+| `screenshots/` | 效果截图 |
+| `patches/` | 早期英化补丁，**已停止维护**，建议改用 [migueljerico 的版本](https://github.com/migueljerico/we6fe-gcn-english) |
+
+### 复现中文版
 
 ```bash
 pip install pillow
 
-# 从 ADONF 基底重建成品 ISO
-python tools/ppf_apply.py patches/we6fe_from_ADONF.ppf base.iso out.iso
+# 1. 冲突审计（必须输出「无冲突」）
+python tools/we6fe_zh.py audit
 
-# 重新生成面板（与仓库内 PNG 字节一致）
-python tools/build_texture.py zh tools/panel_src.png tools
-python tools/build_texture.py en tools/panel_src.png tools
+# 2. 注入字形（基于只有面板中文的底版）
+python tools/we6fe_zh.py font base.iso out.iso
+
+# 3. 写入译文
+python tools/we6fe_zh.py text out.iso out.iso
 ```
 
-`tools/apply_fixes.py` 里是 20 处按内容定位的文本修复，可在任意构建上重放：
-
-```bash
-python tools/apply_fixes.py out.iso
-```
+两步都按 `donor_map.json` / `zh_strings.json` 执行，可完整复现当前进度。
 
 ---
 
-## 工具
+## 五、致谢
 
-| 文件 | 作用 |
-|---|---|
-| `tools/gcm.py` | GameCube 镜像的 FST/AFS 解析 |
-| `tools/ppf_apply.py` | PPF3 应用 / 差分 / 生成 |
-| `tools/apply_fixes.py` | 按内容搜索替换 20 处文本 |
-| `tools/build_texture.py` | 生成能力面板（zh / en） |
-| `tools/panel_src.png` | 底板贴图（256×512 RGBA） |
+### 英文化作者（本项目的起点）
 
-### 贴图布局（已标定）
+没有他们的工作，这个中文补丁不会存在。
 
-- 左列：行距 `12.0`；`POSITION` 在 `y=0`，其余从 `y=35.4` 起（位置占 3 行）
-- 右列：行距 `11.8`，起点 `y=24`，**x 必须为 130**——早于 130 会越界进入第 1 页采样区，顶部出现竖线
-- 左下竖排：`x=1 + 13*i`，`y=421 + 13*k`
-- 字体：微软雅黑 Bold 12px
+- **migueljerico** — [we6fe-gcn-english](https://github.com/migueljerico/we6fe-gcn-english)
+  的作者，完成了**完整英化 v1.0**（全部界面、球队名、编辑模式、存档说明）。
+  更关键的是，他在 issue 里耐心回答了我们的问题，并指出了字体系统的关键线索
+  （菜单文本是 Shift-JIS、`0x8008BEC4` 是资源路径解析器而非字形查找）。
+  中文汉化能定位到菜单字体，直接得益于他的指引。
 
----
+- **ADONF** — 英化补丁 v0.3 的作者。这是 miguel 补丁的基底，
+  也是基底（`we6fe_from_ADONF.ppf` 就是基于它）。
 
-## 已知未翻译
+。
 
-| 项目 | 原因 |
-|---|---|
-| 球员名铭牌 | 运行时生成的贴图 |
-| 手柄设置页两个列标题 | ISO 内不存在，判定为贴图 |
-| 长段帮助正文 | 数百条，未逐条翻译 |
+### 工具与社区
+
+- **romhacking.net** 社区 — PPF 工具链与文档
+- **Dolphin** 团队 — 模拟器与纹理转储功能，没有它就看不到 UI 贴图
 
 ---
 
-## 致谢
+## 六、免责声明
 
-- **ADONF** —— 本补丁所基于的原始英文 PPF（v03）
-
-
-授权信息见 [NOTICE.md](NOTICE.md)。
+本项目仅包含自制工具与文本，不包含游戏本体。
+请使用自己合法拥有的游戏镜像。所有原游戏素材版权归 KONAMI 所有。
