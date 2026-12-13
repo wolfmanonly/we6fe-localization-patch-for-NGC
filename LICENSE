@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 WE6FE localization contributors
+Copyright (c) 2026 WE6FE Chinese Localization contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,11 +22,8 @@ SOFTWARE.
 
 ---
 
-This license covers the scripts and documentation in this repository.
-
-The translation data (patches, textures, save file) is fan-made and provided
-"as is" for personal use with a legally owned copy of the game. It contains no
-original game code or assets; the patches are byte differences only.
-
-The file under `third_party/` is the work of its original author — see
-`third_party/ADONF_v03/NOTICE.md`.
+说明：
+本许可证仅覆盖本仓库中的**补丁、文档与工具**。
+游戏《World Soccer Winning Eleven 6 Final Evolution》及其素材的版权归
+KONAMI 所有，本仓库不包含任何游戏镜像或原始素材。
+英文补丁版权归 @migueljerico 所有，本仓库不重新分发其内容。
